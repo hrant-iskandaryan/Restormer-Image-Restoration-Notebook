@@ -1,81 +1,29 @@
-# ✨ Restormer – Image Restoration Notebook (Colab)
+# Website Analyzer with Ollama
 
-## 📌 Overview
-This notebook provides a clean and simple workflow for restoring images using the **Restormer** model directly in **Google Colab**.  
-It runs step-by-step with minimal configuration, guiding the user from dependency installation to downloading the final enhanced image.
+Enter a website URL in Gradio to get a Markdown summary of the page and its site icon when available. The Python notebook brings together HTML parsing, local language model inference and a small browser interface. [View the notebook](brochure_llama.ipynb)
 
----
+## How it works
 
-## 🗂️ Notebook Steps
+1. The notebook fetches a single page with Requests. Beautiful Soup reads its title, removes scripts, styles, images and form inputs, and extracts text from the HTML body.
+2. The notebook sends the title and text to Llama 3.2 through Ollama. The prompt asks for a short summary of the main content, including news or announcements when present.
+3. The parser resolves the page’s icon link, often a favicon. Gradio displays that image alongside the generated Markdown.
 
-### 1️⃣ **Download dependencies**
-Installs all the required Python libraries necessary for running Restormer.  
-Everything is automated; no manual setup required.
+## Run locally
 
-### 2️⃣ **Define task**
-Allows selecting the restoration task (denoising, deraining, deblurring, etc.).  
-You choose what the model will perform.
+Start Ollama on the same machine as your Jupyter kernel and download the model once.
 
-### 3️⃣ **Import Image**
-Upload or load your input image.  
-The notebook prepares it automatically for model inference.
+```sh
+ollama pull llama3.2
+```
 
-### 4️⃣ **Model preparing**
-Sets up Restormer:
-- Downloads pretrained weights  
-- Loads the correct model variant  
-- Moves it to GPU for faster inference ⚡  
-Zero configuration needed.
+Install the notebook’s Python dependencies in that kernel’s environment.
 
-### 5️⃣ **Inference**
-Runs the chosen Restormer task on your image.  
-Produces a clean, restored output.
+```sh
+python -m pip install requests beautifulsoup4 ollama gradio ipython
+```
 
-### 6️⃣ **Image visualization**
-Shows both:
-- 🔍 **Original image**  
-- ✨ **Restored image**  
-…so you can easily compare results inside the notebook.
+Open `brochure_llama.ipynb` in Jupyter. To run locally, change `share=True` in the final cell to `share=False` before running the notebook. The original setting requests a public Gradio link. Run the cells in order and enter the full URL of a public page.
 
-### 7️⃣ **Download results**
-Lets you download the enhanced final image directly to your device with one click.
+## Scope
 
----
-
-## 💻 Requirements
-You only need:
-- Google account  
-- Google Colab  
-- GPU runtime (highly recommended)
-
-Everything else installs automatically inside the notebook.
-
----
-
-## ⭐ Features
-- One-click simple workflow  
-- GPU-accelerated  
-- High-quality image restoration  
-- Supports multiple Restormer tasks  
-- Clear visualization and export  
-- Beginner-friendly and research-friendly  
-
----
-
-## 🚀 How to Use
-1. Open the notebook in Google Colab  
-2. Enable GPU (`Runtime → Change runtime type → GPU`)  
-3. Run all cells from top to bottom  
-4. Upload your image in Step 3  
-5. Wait for inference to finish  
-6. Download your final restored image in Step 7
-
----
-
-## 🖼️ Output
-You’ll get a clean, enhanced, and restored image in high quality, ready for download and further processing.
-
----
-
-## 🎉 Enjoy the results!
-If you need matching READMEs for GFPGAN, SwinIR, or the full pipeline, feel free to request them.
+The notebook reads the HTML returned by the server. Text added later by JavaScript may be missing. It sends the extracted body in a single prompt, so long pages can exceed the model’s context window. The summary is generated text and should be checked against the source.
